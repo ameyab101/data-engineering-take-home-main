@@ -1,25 +1,33 @@
-import os
-import requests
-import time
 import psycopg2
+from src.ingest import ingest_data
 
 
 def connect_to_db():
-    conn = psycopg2.connect(
-        host=os.environ["DATABASE_HOST"],
-        dbname=os.environ["DATABASE_NAME"],
-        user=os.environ["DATABASE_USER"],
-        password=os.environ["DATABASE_PASSWORD"],
-    )
-    cur = conn.cursor()
-    cur.execute("SELECT * FROM information_schema.tables;")
-    rows = cur.fetchall()
-    for row in rows:
-        print(row)
-    cur.close()
-    conn.close()
+    """Verify database connection."""
+    try:
+        conn = psycopg2.connect(
+            host="db",
+            dbname="mydatabase",
+            user="user",
+            password="password"
+        )
+        cur = conn.cursor()
+        cur.execute("SELECT 1;")
+        cur.close()
+        conn.close()
+        print("DB connection successful.")
+    except psycopg2.Error as e:
+        print(f"Database connection failed: {e}")
+        raise
 
 
 if __name__ == "__main__":
     print("Data Engineering Take Home Assessment")
-    connect_to_db()
+    try:
+        connect_to_db()
+        print("Starting ingestion...")
+        count = ingest_data()
+        print(f"Ingestion complete. Processed {count} records.")
+    except Exception as e:
+        print(f"Application failed: {e}")
+        raise
