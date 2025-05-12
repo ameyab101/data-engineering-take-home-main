@@ -89,12 +89,12 @@ def ingest_data():
                 author_keys.add(key)
 
     authors = []
-    with ThreadPoolExecutor(max_workers=3) as executor:
+    with ThreadPoolExecutor(max_workers=3) as executor:  # Reduced from 5 to 3
         # Create list of (author_key, request_number) tuples
         author_requests = [(key, i) for i, key in enumerate(author_keys, 1)]
         # Map fetch_author_data to author requests in parallel
         results = executor.map(fetch_author_data, author_requests)
-        # Collect results
+        # Collect non-None results
         for author_data in results:
             if author_data:
                 authors.append(author_data)
